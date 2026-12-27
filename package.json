@@ -1,0 +1,57 @@
+{
+  "name": "sympy-typescript",
+  "version": "0.1.0",
+  "description": "Exact symbolic algebra, calculus, equation solving and matrices in TypeScript.",
+  "keywords": [
+    "sympy",
+    "symbolic-math",
+    "algebra",
+    "calculus",
+    "matrix",
+    "typescript"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "default": "./dist/errors.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "sympy-ts": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "LICENSE",
+    "README.md",
+    "FEATURES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "typecheck": "tsc -p tsconfig.types.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:parity": "npm run build && node reference/compare.mjs",
+    "test:package": "node scripts/package.mjs",
+    "demo": "npm run build && node examples/trajectory.mjs",
+    "format": "prettier --write src test examples scripts reference/*.mjs package.json tsconfig*.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "prettier": ">=3",
+    "typescript": ">=5.7"
+  }
+}
