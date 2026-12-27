@@ -2,6 +2,14 @@
   "name": "sympy-typescript",
   "version": "0.1.0",
   "description": "Exact symbolic algebra, calculus, equation solving and matrices in TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/sympy-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/sympy-typescript",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/sympy-typescript/issues"
+  },
   "keywords": [
     "sympy",
     "symbolic-math",
