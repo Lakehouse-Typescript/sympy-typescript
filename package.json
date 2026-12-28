@@ -53,6 +53,7 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "test:parity": "npm run build && node reference/compare.mjs",
     "test:package": "node scripts/package.mjs",
+    "bench": "npm run build && node scripts/bench.mjs",
     "demo": "npm run build && node examples/trajectory.mjs",
     "format": "prettier --write src test examples scripts reference/*.mjs package.json tsconfig*.json",
     "prepack": "npm run build"

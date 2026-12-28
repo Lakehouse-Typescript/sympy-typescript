@@ -3,6 +3,7 @@ import {
   type Variable,
   type Input,
   type Bindings,
+  Integer,
   add,
   sub,
   mul,
@@ -35,6 +36,9 @@ function build(
 }
 function clean(a: Expr): Expr {
   return a.args.length ? cancel(expand(a)) : a;
+}
+function hasIntegerEntries(rows: readonly (readonly Expr[])[]): boolean {
+  return rows.every((row) => row.every((v) => v.isNumber && v.isInteger));
 }
 function pivotRow(a: Expr[][], start: number, col: number): number {
   // Prefer a known nonzero rational to a generic symbolic pivot.
@@ -146,6 +150,15 @@ export class Matrix {
     if (!(b instanceof Matrix)) return this.map((v) => mul(v, b));
     if (this.cols !== b.rows)
       throw new RangeError("Incompatible matrix product dimensions");
+    if (hasIntegerEntries(this.data) && hasIntegerEntries(b.data)) {
+      // Accumulate exact products before constructing the result expression.
+      return build(this.rows, b.cols, (i, j) => {
+        const row = this.data[i];
+        let sum = 0n;
+        for (let k = 0; k < row.length; k++) sum += row[k].p * b.data[k][j].p;
+        return sum === 0n ? zero : sum === 1n ? one : Integer(sum);
+      });
+    }
     return build(this.rows, b.cols, (i, j) =>
       add(...this.data[i].map((v, k) => mul(v, b.data[k][j]))),
     );

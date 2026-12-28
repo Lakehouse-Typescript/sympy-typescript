@@ -109,16 +109,27 @@ export function lambdify(
     return value;
   };
 }
+// Expressions are immutable. Keep their compiled code for as long as they live.
+const evaluators = new WeakMap<
+  Expr,
+  { symbols: readonly Expr[]; run: ReturnType<typeof lambdify> }
+>();
+
 export function evaluate(
   input: Input,
   bindings: Readonly<Record<string, number>> = {},
 ): number {
-  const e = sympify(input),
-    xs = e.freeSymbols;
-  const args = xs.map((x) => {
+  const e = sympify(input);
+  if (e.isNumber) return rationalToNumber(e.p, e.q);
+  const cached = evaluators.get(e);
+  const symbols = cached?.symbols ?? e.freeSymbols;
+  const args = symbols.map((x) => {
     if (!Object.hasOwn(bindings, x.name))
       throw new ReferenceError("Missing value for " + x.name);
     return bindings[x.name];
   });
-  return lambdify(xs, e)(...args);
+  if (cached) return cached.run(...args);
+  const run = lambdify(symbols, e);
+  evaluators.set(e, { symbols, run });
+  return run(...args);
 }

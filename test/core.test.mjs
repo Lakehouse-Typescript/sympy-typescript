@@ -185,6 +185,21 @@ test("numeric evaluation checks domains, arity and missing variables", () => {
   assert.throws(() => N("sqrt(x)", { x: -1 }), RangeError);
   assert.throws(() => lambdify([x, x], x), /distinct/);
 });
+test("repeated evaluation reads current bindings and validates each call", () => {
+  const e = parse("sqrt(x) + 2*y");
+  const bindings = { x: 9, y: 2 };
+  assert.equal(e.evalf(bindings), 7);
+  bindings.x = 16;
+  assert.equal(N(e, bindings), 8);
+  assert.equal(e.evalf({ y: -2, x: 4 }), -2);
+  assert.throws(() => e.evalf({ x: 4 }), /Missing value for y/);
+  assert.throws(() => e.evalf({ x: 4, y: "2" }), TypeError);
+  assert.throws(() => e.evalf({ x: -4, y: 2 }), /real domain/);
+  assert.equal(e.evalf(bindings), 8);
+  const unsupported = I.add(x);
+  assert.throws(() => unsupported.evalf(), /Missing value for x/);
+  assert.throws(() => unsupported.evalf({ x: 1 }), /Real evaluation/);
+});
 test("exact fractions round once at the finite and subnormal boundaries", () => {
   const large = 1n << 1200n;
   assert.equal(Rational(large + 1n, 3n << 175n).evalf(), 2 ** 1023 * (4 / 3));

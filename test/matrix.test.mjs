@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   Matrix,
+  Symbol,
   matrix,
   eye,
   zeros,
@@ -37,6 +38,36 @@ test("immutable matrices support scalar and matrix arithmetic", () => {
   assert.ok(m.pow(3).equals(m.mul(m).mul(m)));
   assert.ok(diag(1, 2, 3).det().equals(6));
   assert.equal(latex(m), "\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}");
+});
+test("rectangular integer products preserve large values and cancellation", () => {
+  const n = (1n << 80n) + 1n;
+  const a = matrix([
+    [n, 2, -n],
+    [0, -1, n],
+  ]);
+  const b = matrix([
+    [n, 1],
+    [3, -2],
+    [n, -1],
+  ]);
+  assert.ok(
+    a.mul(b).equals(
+      matrix([
+        [6, 2n * n - 4n],
+        [n * n - 3n, 2n - n],
+      ]),
+    ),
+  );
+});
+test("matrix products preserve symbolic integers and fractions on either side", () => {
+  const k = Symbol("k", { integer: true });
+  for (const v of [k, "1/3"]) {
+    const a = matrix([[v, 1]]);
+    const b = matrix([[2], [3]]);
+    const expected = a.get(0, 0).mul(2).add(3);
+    assert.ok(a.mul(b).get(0, 0).equals(expected));
+    assert.ok(b.T.mul(a.T).get(0, 0).equals(expected));
+  }
 });
 test("evalf returns an independent numeric matrix in row order", () => {
   const a = matrix([["x", "1/2"], ["x**2", 3]]);
