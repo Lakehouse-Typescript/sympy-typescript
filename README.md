@@ -2,7 +2,7 @@
 
 Build exact expressions, differentiate functions and solve equations in TypeScript and JavaScript. This independent implementation follows [SymPy conventions](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) and runs in Node.js or a browser.
 
-Node.js 20+ · [Features](FEATURES.md) · [Algebra and calculus examples](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/sympy-typescript/blob/main/FEATURES.md) · [Algebra and calculus examples](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 

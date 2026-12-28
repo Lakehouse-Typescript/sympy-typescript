@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/sympy-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/sympy-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/sympy-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/sympy-typescript/issues"
   },
@@ -45,7 +45,8 @@
     "examples",
     "LICENSE",
     "README.md",
-    "FEATURES.md"
+    "FEATURES.md",
+    "GUIDE.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
