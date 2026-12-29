@@ -7,6 +7,9 @@ import {
   Symbol,
   symbols,
   Rational,
+  fromScaledInteger,
+  toScaledInteger,
+  toDecimalString,
   parse,
   diff,
   integrate,
@@ -52,7 +55,12 @@ const [rref, pivots]: [Matrix, number[]] = new Matrix([
   [0, 2],
 ]).rref();
 const output: string = latex(jacobian(values, args));
-void [result, rref, pivots, output];
+const amount: Expr = fromScaledInteger("900719925474099301", 2);
+const units: bigint = toScaledInteger(amount, 2);
+const decimal: string = toDecimalString(amount, 2);
+void [result, rref, pivots, output, units, decimal];
+// @ts-expect-error - The coefficient is an integer, not an expression.
+fromScaledInteger(amount, 2);
 // @ts-expect-error - Arithmetic uses expression methods
 const sum = x + y;
 // @ts-expect-error - A definite integral takes a variable and two endpoints

@@ -34,7 +34,12 @@ const help = [
   "  eval       EXPR [NAME=VALUE ...]",
   "  det | inv | rref | rank  MATRIX",
   "",
+  "  -h, --help  Show this help",
+  "  --version   Print the installed version",
+  "",
   "Use - as the expression to read standard input. Matrices are JSON row arrays.",
+  "",
+  "Examples:",
   "  sympy-ts diff 'sin(x**2)' x",
   "  sympy-ts solve 'x^2 - 3*x = 4' x --json",
   '  sympy-ts det \'[["x", 2], [1, "x"]]\' --latex',
@@ -46,12 +51,21 @@ function main(args: string[]): void {
     console.log(help);
     return;
   }
+  if (args.length === 1 && args[0] === "--version") {
+    const pkg = new URL("../package.json", import.meta.url);
+    console.log(JSON.parse(readFileSync(pkg, "utf8")).version);
+    return;
+  }
   const tex = args.includes("--latex"),
     json = args.includes("--json");
   if (tex && json) throw new Error("Choose one output format");
   const [command, source, ...rest] = args.filter(
     (a) => a !== "--latex" && a !== "--json",
   );
+  if (command?.startsWith("-"))
+    throw new Error(
+      `Unknown option ${command.split("=")[0]}. Run sympy-ts --help`,
+    );
   if (!source)
     throw new Error("Expected a command and expression. Run sympy-ts --help");
   const text = source === "-" ? readFileSync(0, "utf8").trim() : source;

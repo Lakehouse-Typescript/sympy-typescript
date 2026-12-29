@@ -9,6 +9,9 @@ Version 0.1.0 implements a focused set of [SymPy's introductory workflows](https
 | `symbol("x")`, `Symbol("x")`, `symbols("x")` | A single symbol |
 | `symbols("x y")`, `symbols("x,y")`, `symbols(["x", "y"])` | An array of symbols in input order |
 | `Integer(n)`, `Rational(p, q)`, `Rational("3/7")` | A reduced exact number with `bigint` numerator `p` and positive denominator `q` |
+| `fromScaledInteger(units, scale)` | An exact expression for the signed integer coefficient divided by 10 to the power of `scale` |
+| `toScaledInteger(value, scale)` | The exact `bigint` coefficient for a rational expression or decimal literal |
+| `toDecimalString(value, scale)` | Fixed-point decimal text with exactly `scale` fractional digits |
 | `parse(text, options)`, `parseExpr`, `parse_expr` | A mathematical expression with optional local names and implicit multiplication |
 | `sympify(value)` | Convert a string, number, bigint or expression into an `Expr` |
 | `add`, `sub`, `mul`, `div`, `pow`, `neg`, `sqrt` | Arithmetic with exact coefficients and canonical sums and products |
@@ -16,6 +19,8 @@ Version 0.1.0 implements a focused set of [SymPy's introductory workflows](https
 | `Function("f")(x)`, `call("f", x)` | A symbolic function application |
 
 Use strings or bigints for integers beyond JavaScript's safe range. Decimal and scientific notation are interpreted as exact decimals. For example, `parse("0.1 + 0.2")` gives `3/10`. A JavaScript calculation performed before calling the library preserves the precision of the supplied `number`.
+
+Scales are integers from 0 through 100000. Supply coefficients as signed integer text, safe integers or bigints. For conversion back to a coefficient or decimal text, use a rational `Expr`, bigint, number or decimal literal such as `"1.25e2"`. Use `parse("1/8")` or `Rational(1, 8)` for fractions. Conversion checks exact divisibility and raises `RangeError` when a value needs rounding at the requested scale. See the [repayment example](GUIDE.md#reconcile-repayment-rows).
 
 The grammar includes parentheses, function calls, unary signs, `+`, `-`, `*`, `/`, right-associative `**` or `^`, and factorial `!`. Powers bind more tightly than a leading minus sign. Names followed by parentheses represent functions. Locals bind a name to a specific symbol or expression. Enable implicit multiplication for forms such as `2x` and `3(x+1)`.
 

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { cpus } from "node:os";
 import { performance } from "node:perf_hooks";
-import { lambdify, matrix, parse } from "sympy-typescript";
+import {
+  lambdify,
+  matrix,
+  parse,
+  Rational,
+  toScaledInteger,
+} from "sympy-typescript";
 
 function measure(name, run, check) {
   const times = [];
@@ -52,4 +58,23 @@ measure(
   "multiply 24 × 24 integer matrices",
   () => a.mul(a),
   (result) => assert.ok(result.equals(square)),
+);
+
+const amounts = Array.from(
+  { length: 10000 },
+  (_, i) =>
+    String(9007199254740993n + BigInt(i)) +
+    "." +
+    String(i % 100).padStart(2, "0"),
+);
+const units = amounts.map((amount) => BigInt(amount.replace(".", "")));
+measure(
+  "10,000 decimals via rationals",
+  () => amounts.map((amount) => toScaledInteger(Rational(amount), 2)),
+  (result) => assert.deepEqual(result, units),
+);
+measure(
+  "10,000 decimals directly to units",
+  () => amounts.map((amount) => toScaledInteger(amount, 2)),
+  (result) => assert.deepEqual(result, units),
 );

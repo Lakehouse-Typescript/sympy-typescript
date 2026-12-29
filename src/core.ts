@@ -215,8 +215,9 @@ export function Rational(n: Scalar, d: Scalar = 1n): Expr {
       throw new TypeError("Expected numerator/denominator");
     return Rational(parts[0], parts[1]);
   }
-  const a = decimal(n),
-    b = decimal(d);
+  const a = decimal(n);
+  if (d === 1n) return rationalNode(a);
+  const b = decimal(d);
   return rationalNode(reduce(a.p * b.q, a.q * b.p));
 }
 export function Integer(n: Scalar): Expr {

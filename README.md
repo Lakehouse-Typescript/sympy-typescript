@@ -1,19 +1,23 @@
-# SymPy TypeScript — Symbolic algebra, calculus and matrices
+# SymPy TypeScript
 
-Build exact expressions, differentiate functions and solve equations in TypeScript and JavaScript. This independent implementation follows [SymPy conventions](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) and runs in Node.js or a browser.
+Differentiate a formula, solve an equation or work with symbolic matrices in Node.js or a browser. This independent TypeScript library follows [SymPy conventions](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) and supports exact arithmetic.
 
 Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/sympy-typescript/blob/main/FEATURES.md) · [Algebra and calculus examples](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
-Run the [trajectory example](examples/trajectory.mjs) from the checkout.
+How high does a ball go if it starts 5 metres above the ground and travels upward at 20 metres per second? Run the [trajectory example](examples/trajectory.mjs) from the repository root.
 
 ```sh
 npm ci
 npm run demo
 ```
 
-A ball starts 5 metres above the ground and travels upward at 20 metres per second. The derivative gives its velocity. Solve for zero velocity to find the peak, then solve for zero height to find the landing time.
+The ball peaks at 25 metres after 2 seconds and lands about 4.236 seconds after launch.
+
+## Find the peak and landing time
+
+Save this as `flight.mjs` in the repository root and run `node flight.mjs`. The derivative of height gives velocity. At the peak, velocity is zero. At landing, height is zero.
 
 ```js
 import { symbols, diff, solve, integrate } from "sympy-typescript";
@@ -31,7 +35,7 @@ console.log(String(integrate(velocity, [t, 0, peak]))); // 20
 console.log(landing?.evalf().toFixed(3));  // 4.236
 ```
 
-The ball reaches 25 metres after 2 seconds and lands after about 4.236 seconds.
+The integral gives the change in height, 20 metres. Add the starting height of 5 metres to get the peak of 25 metres. The positive root of the height equation gives the landing time.
 
 Use `npm pack` to create a local archive. In a browser, import the built `dist/index.js` module directly or use a bundler.
 

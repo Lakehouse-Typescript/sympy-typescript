@@ -18,6 +18,26 @@ console.log(String(series("sin(x)/x", "x", 0, 5))); // x**4/120 - x**2/6 + 1
 console.log(latex("sqrt(x)/y"));                  // \frac{\sqrt{x}}{y}
 ```
 
+## Reconcile repayment rows
+
+Fineract repayment rows carry integer amounts and a currency scale. QuantLib's `repaymentCashflows(rows)` returns the same scale with bigint totals. This example checks a synthetic three-month loan with flat annual interest, then prepares the total for a PostgreSQL `NUMERIC` column.
+
+```ts
+import { Rational, fromScaledInteger, toScaledInteger, toDecimalString } from "sympy-typescript";
+
+const report = { principalMinor: 30000n, decimalPlaces: 2 };
+const scale = report.decimalPlaces;
+const principal = fromScaledInteger(report.principalMinor, scale);
+const interest = principal.mul(Rational("0.12"), Rational(3, 12));
+const total = principal.add(interest);
+console.log(toScaledInteger(interest, scale));        // 900n
+console.log(toDecimalString(total, scale));           // "309.00"
+console.log(toDecimalString(total.div(3), scale));    // "103.00"
+console.log(toScaledInteger("103.00", scale));        // 10300n
+```
+
+The decimal text path converts directly to a bigint coefficient. Use it to read a column of decimal strings at a known scale. Exact conversion keeps cents intact even for values such as `"9007199254740993.01"`.
+
 ## Evaluate a formula at several points
 
 Keep coefficients exact with `Rational`. Compile the expression once with `lambdify` to reuse it across a series of numeric inputs. Here the formula converts temperatures from Fahrenheit to Celsius.

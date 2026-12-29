@@ -30,6 +30,11 @@ export {
   sqrt,
 } from "./core.js";
 export {
+  fromScaledInteger,
+  toScaledInteger,
+  toDecimalString,
+} from "./scaled.js";
+export {
   parse,
   parse as parseExpr,
   parse as parse_expr,

@@ -20,28 +20,41 @@ export function reduce(p: bigint, q: bigint): Fraction {
 
 export type Scalar = bigint | number | string;
 
-export function decimal(value: Scalar): Fraction {
-  if (typeof value === "bigint") return { p: value, q: 1n };
-  if (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    !Number.isSafeInteger(value)
-  )
-    throw new RangeError(
-      "Use a bigint or string for integers beyond the safe number range",
+const powers = Array.from({ length: 19 }, (_, i) => 10n ** BigInt(i));
+export function powerOfTen(exponent: number): bigint {
+  return powers[exponent] ?? 10n ** BigInt(exponent);
+}
+
+/** Read the coefficient and base-ten exponent before constructing a fraction. */
+export function decimalParts(value: Scalar): { p: bigint; exponent: number } {
+  if (typeof value === "bigint") return { p: value, exponent: 0 };
+  if (typeof value === "number" && Number.isInteger(value)) {
+    if (!Number.isSafeInteger(value))
+      throw new RangeError(
+        "Use a bigint or string for integers beyond the safe number range",
+      );
+    return { p: BigInt(value), exponent: 0 };
+  }
+  if (typeof value !== "number" && typeof value !== "string")
+    throw new TypeError("Expected a finite decimal number");
+  const match =
+    /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(
+      String(value).trim(),
     );
-  const match = /^([+-]?)(\d*\.?\d+|\d+\.)(?:[eE]([+-]?\d+))?$/.exec(
-    String(value).trim(),
-  );
   if (!match) throw new TypeError("Expected a finite decimal number");
-  const [integer, frac = ""] = match[2].split(".");
-  const exponent = Number(match[3] ?? 0) - frac.length;
+  const frac = match[3] ?? match[4] ?? "";
+  const exponent = Number(match[5] ?? 0) - frac.length;
   if (Math.abs(exponent) > 100000)
     throw new RangeError("Decimal exponent exceeds 100000");
-  const p = BigInt(match[1] + integer + frac);
+  return { p: BigInt(match[1] + (match[2] ?? "") + frac), exponent };
+}
+
+export function decimal(value: Scalar): Fraction {
+  const { p, exponent } = decimalParts(value);
+  if (exponent === 0 || p === 0n) return { p, q: 1n };
   return exponent >= 0
-    ? { p: p * 10n ** BigInt(exponent), q: 1n }
-    : reduce(p, 10n ** BigInt(-exponent));
+    ? { p: p * powerOfTen(exponent), q: 1n }
+    : reduce(p, powerOfTen(-exponent));
 }
 
 export const plus = (a: Fraction, b: Fraction) =>
