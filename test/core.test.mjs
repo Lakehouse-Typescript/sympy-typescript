@@ -209,6 +209,22 @@ test("exact fractions round once at the finite and subnormal boundaries", () => 
   assert.equal(Rational(1n << 1024n, 1n).evalf(), Infinity);
   assert.equal(Rational((1n << 54n) + 3n, (1n << 54n) + 1n).evalf(), 1);
 });
+test("log keeps small differences from one in exact arguments", () => {
+  assert.equal(N("log(1.0000000000000001)"), Math.log1p(1e-16));
+  assert.equal(N("log(0.99999999999999999)"), Math.log1p(-1e-17));
+  const result = N("log(1.0000000000000001, 1.0000000000000002)");
+  assert.ok(Math.abs(result - 0.5) < 1e-15);
+});
+test("log rescales exact arguments outside the normal number range", () => {
+  for (const exponent of [400, -400, -321]) {
+    const expr = log(Rational("1e" + exponent));
+    const expected = exponent * Math.LN10;
+    assert.ok(Math.abs(expr.evalf() - expected) < 1e-12);
+    const f = lambdify(x, expr.add(x));
+    assert.ok(Math.abs(f(2) - (expected + 2)) < 1e-12);
+  }
+  assert.throws(() => N("log(-1e-400)"), /real domain/);
+});
 test("large equal-scale fractions, mixed radicals and negative grouped sums", () => {
   const a = 10n ** 400n;
   assert.equal(Rational(a + 1n, 2n * a + 1n).evalf(), 0.5);

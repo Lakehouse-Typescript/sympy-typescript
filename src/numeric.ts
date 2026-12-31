@@ -52,6 +52,29 @@ function rationalToNumber(p: bigint, q: bigint): number {
     units++;
   return sign * Number(units) * 2 ** shift;
 }
+
+function logRational(p: bigint, q: bigint): number {
+  if (p <= 0n) {
+    return Math.log(Number(p));
+  }
+  // Subtract before rounding so ratios close to one retain their difference.
+  const delta = p - q;
+  if (2n * delta >= -q && 2n * delta <= q) {
+    return Math.log1p(rationalToNumber(delta, q));
+  }
+  const value = rationalToNumber(p, q);
+  if (Number.isFinite(value) && value >= 2 ** -1022) {
+    return Math.log(value);
+  }
+  // Split p/q into a significand in [1/2, 2) and a power of two.
+  const exponent = p.toString(2).length - q.toString(2).length;
+  const scaled =
+    exponent > 0
+      ? rationalToNumber(p, q << BigInt(exponent))
+      : rationalToNumber(p << BigInt(-exponent), q);
+  return Math.log(scaled) + exponent * Math.LN2;
+}
+
 type Evaluator = (args: readonly number[]) => number;
 function compile(expr: Expr, variables: readonly Expr[]): Evaluator {
   const indices = new Map(variables.map((v, i) => [v.key, i]));
@@ -68,6 +91,11 @@ function compile(expr: Expr, variables: readonly Expr[]): Evaluator {
       if (i === undefined)
         throw new ReferenceError("Missing value for " + e.name);
       return (args) => args[i];
+    }
+    if (e.kind === "function" && e.name === "log" && e.args[0].isNumber) {
+      const { p, q } = e.args[0];
+      const value = logRational(p, q);
+      return () => value;
     }
     const children = e.args.map(visit);
     if (e.kind === "add")
