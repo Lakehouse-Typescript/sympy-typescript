@@ -111,6 +111,22 @@ for (const [expr, point] of [
 ])
   check("limit", expr, limit(expr, "x", point), { point });
 for (const expr of [
+  "floor(x)",
+  "ceiling(1-2*x)",
+  "floor(cos(x))",
+  "ceiling(Abs(x))",
+  "sign(-x**4)",
+  "Abs(x**3)/x**3",
+  "floor(floor(x)+x)",
+]) {
+  for (const direction of ["-", "+"]) {
+    check("limit", expr, limit(expr, "x", 0, direction), {
+      point: "0",
+      direction,
+    });
+  }
+}
+for (const expr of [
   "sin(x)",
   "exp(x)",
   "cos(x)",

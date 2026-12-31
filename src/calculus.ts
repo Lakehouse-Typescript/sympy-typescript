@@ -15,6 +15,7 @@ import {
   zero,
   one,
   rebuild,
+  I,
   oo,
   factors,
   coefficient,
@@ -324,25 +325,65 @@ export function limit(
       throw new RangeError("Left and right limits differ");
     return right;
   }
-  function side(expr: Expr): Expr {
-    const [u] = expr.args;
-    if (
-      expr.kind === "function" &&
-      (expr.name === "Abs" || expr.name === "sign") &&
-      u.has(x)
-    ) {
-      const value = u.subs(x, a);
-      if (value.isZero) {
-        const slope = diff(u, x).subs(x, a);
-        if (!slope.isNumber || slope.isZero)
-          throw new UnsupportedOperationError(
-            "Indeterminate sign near limit point",
-          );
-        const s = (direction === "+" ? 1 : -1) * (slope.p > 0n ? 1 : -1);
-        return expr.name === "Abs" ? mul(s, u) : sympify(s);
+  // Only odd powers of the displacement change sign on the left.
+  function leadingChange(expr: Expr): Expr {
+    let d = expr;
+    for (let order = 1; order <= 32; order++) {
+      d = derivative(d, x);
+      if (d.isZero) {
+        return zero;
+      }
+      const value = d.subs(x, a);
+      if (!value.isZero) {
+        return direction === "-" && order % 2 === 1 ? neg(value) : value;
       }
     }
-    return rebuild(expr, expr.args.map(side));
+    throw new UnsupportedOperationError(
+      "Indeterminate change near limit point",
+    );
+  }
+  function side(expr: Expr): Expr {
+    const node = rebuild(expr, expr.args.map(side));
+    if (node.kind !== "function") {
+      return node;
+    }
+    const rounding = node.name === "floor" || node.name === "ceiling";
+    if (!rounding && node.name !== "Abs" && node.name !== "sign") {
+      return node;
+    }
+    const [u] = node.args;
+    if (!u.has(x)) {
+      return node;
+    }
+    if (u.has(I) || a.has(I) || x.assumptions.real === false) {
+      throw new UnsupportedOperationError(
+        "Expected a real approach near the limit point",
+      );
+    }
+    const value = u.subs(x, a);
+    if (rounding && !value.isInteger) {
+      if (!value.isNumber) {
+        throw new UnsupportedOperationError("Indeterminate rounding boundary");
+      }
+      return rebuild(node, [value]);
+    }
+    if (!rounding && !value.isNumber) {
+      return node;
+    }
+    const change = rounding || value.isZero ? leadingChange(u) : value;
+    if (!change.isNumber) {
+      throw new UnsupportedOperationError(
+        "Indeterminate sign near limit point",
+      );
+    }
+    if (node.name === "floor") {
+      return change.p < 0n ? sub(value, 1) : value;
+    }
+    if (node.name === "ceiling") {
+      return change.p > 0n ? add(value, 1) : value;
+    }
+    const s = sign(change);
+    return node.name === "Abs" ? mul(s, u) : s;
   }
   let [p, q] = fraction(together(side(e)));
   for (let i = 0; i < 32; i++) {
@@ -350,16 +391,15 @@ export function limit(
     if (!b.isZero) return simplify(div(p.subs(x, a), b));
     const c = p.subs(x, a);
     if (!c.isZero) {
-      for (let j = 1; j <= 32; j++) {
-        q = derivative(q, x);
-        const leading = q.subs(x, a);
-        if (leading.isZero) continue;
-        const ratio = div(c, leading);
-        if (!ratio.isNumber) break;
-        const minus = ratio.p < 0n !== (direction === "-" && j % 2 === 1);
-        return minus ? neg(oo) : oo;
+      const leading = leadingChange(q);
+      if (leading.isZero) {
+        break;
       }
-      break;
+      const ratio = div(c, leading);
+      if (!ratio.isNumber) {
+        break;
+      }
+      return ratio.p < 0n ? neg(oo) : oo;
     }
     p = derivative(p, x);
     q = derivative(q, x);

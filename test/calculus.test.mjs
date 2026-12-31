@@ -82,6 +82,52 @@ test("one-sided limits, removable quotients and rational functions at infinity",
   assert.ok(limit("x**3-1", x, "-oo").equals("-oo"));
   assert.ok(limit("1/x", x, oo).isZero);
 });
+test("floor and ceiling use the side of approach at integer boundaries", () => {
+  for (const [expr, point, left, right] of [
+    ["floor(x)", 0, -1, 0],
+    ["ceiling(x)", 0, 0, 1],
+    ["floor(1-2*x)", 2, -3, -4],
+    ["ceiling(1-2*x)", 2, -2, -3],
+    ["floor(1+x/10**400)", 0, 0, 1],
+    ["ceiling(exp(x))", 0, 1, 2],
+  ]) {
+    assert.ok(limit(expr, x, point, "-").equals(left), expr);
+    assert.ok(limit(expr, x, point).equals(right), expr);
+    assert.throws(() => limit(expr, x, point, "±"), /differ/, expr);
+  }
+  assert.ok(limit("floor(x)", x, "-1/2", "±").equals(-1));
+  assert.ok(limit("ceiling(x)", x, "-1/2", "±").isZero);
+});
+test("one-sided limits use the first nonzero change and resolve inner functions first", () => {
+  for (const [expr, expected] of [
+    ["floor(1-x**2)", 0],
+    ["ceiling(x**2)", 1],
+    ["floor(cos(x))", 0],
+    ["ceiling(x**32)", 1],
+    ["sign(-x**4)", -1],
+    ["ceiling(Abs(x))", 1],
+    ["floor(x+1/2)/x", 0],
+    ["(Abs(2+x)-2)/x", 1],
+  ]) {
+    assert.ok(limit(expr, x, 0, "±").equals(expected), expr);
+  }
+  assert.ok(limit("Abs(x**3)/x**3", x, 0, "-").equals(-1));
+  assert.ok(limit("Abs(x**3)/x**3", x, 0, "+").equals(1));
+  assert.ok(limit("floor(floor(x)+x)", x, 0, "-").equals(-2));
+  assert.ok(limit("ceiling(x)/x", x, 0, "+").equals(oo));
+  assert.ok(limit("ceiling(x)/x", x, 0, "-").isZero);
+});
+test("one-sided limits reject unresolved changes and complex approaches", () => {
+  for (const expr of [
+    "floor(y*x+x**2)",
+    "ceiling(x+y)",
+    "sign(x**33)",
+    "(Abs(1+I*x)-1)/x",
+    "(sign(1+I*x)-1)/x",
+  ]) {
+    assert.throws(() => limit(expr, x, 0), UnsupportedOperationError, expr);
+  }
+});
 test("series returns coefficients through order minus one, including removable quotients", () => {
   assert.ok(series("sin(x)", x, 0, 6).equals("x-x**3/6+x**5/120"));
   assert.ok(series("sin(x)/x", x, 0, 5).equals("1-x**2/6+x**4/120"));

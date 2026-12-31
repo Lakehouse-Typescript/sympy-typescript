@@ -55,7 +55,7 @@ def verify(case):
         "diff": lambda: sp.diff(expr, x, case["order"]),
         "integrate": lambda: sp.integrate(expr, (x, *case["bounds"])),
         "series": lambda: sp.series(expr, x, 0, 7).removeO(),
-        "limit": lambda: sp.limit(expr, x, sp.sympify(case["point"])),
+        "limit": lambda: sp.limit(expr, x, sp.sympify(case["point"]), dir=case.get("direction", "+")),
         "sum": lambda: sp.summation(expr, (x, 1, 20)),
     }
     return same(actual, operations[op]())
