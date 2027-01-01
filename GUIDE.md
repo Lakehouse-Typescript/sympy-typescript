@@ -1,6 +1,6 @@
 # SymPy TypeScript — Algebra and calculus examples
 
-[Project and setup](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
 
 ## Choose the form you need
 

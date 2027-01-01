@@ -49,7 +49,18 @@ Run `node dist/cli.js diff '5 + 20*x - 5*x**2' x` to get the velocity from the t
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `sympy-ts` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `sympy-ts`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `sympy-ts` from that project.
 
 ```sh
 npm install

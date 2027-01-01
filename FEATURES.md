@@ -1,5 +1,9 @@
 # Symbolic math API
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Building expressions](#building-expressions) · [Inspect, transform and evaluate](#inspect-transform-and-evaluate) · [Algebra](#algebra) · [Calculus and equations](#calculus-and-equations) · [Linear algebra](#linear-algebra) · [Calculation limits](#calculation-limits)
+
 Version 0.1.0 implements a focused set of [SymPy's introductory workflows](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) in native TypeScript. This guide describes the behavior of this package. Use the exported functions or the corresponding methods on `Expr`.
 
 ## Building expressions
