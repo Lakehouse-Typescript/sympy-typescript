@@ -1,3 +1,4 @@
+export type { Scalar } from "./rational.js";
 export {
   Expr,
   type Input,
@@ -88,6 +89,7 @@ export {
   series,
   summation,
   type IntegrationVariable,
+  type LimitDirection,
 } from "./calculus.js";
 export { UnsupportedOperationError } from "./errors.js";
 export {

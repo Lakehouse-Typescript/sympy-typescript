@@ -2,7 +2,7 @@
 
 Differentiate a formula, solve an equation or work with symbolic matrices in Node.js or a browser. This independent TypeScript library follows [SymPy conventions](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) and supports exact arithmetic.
 
-Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/sympy-typescript/blob/main/FEATURES.md) · [Algebra and calculus examples](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/sympy-typescript/blob/main/FEATURES.md) · [Algebra and calculus examples](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -46,3 +46,15 @@ After `npm run build`, use `node dist/cli.js --help` for options or `node dist/c
 Run `node dist/cli.js diff '5 + 20*x - 5*x**2' x` to get the velocity from the trajectory. At `x = 2` it reaches zero, which is when the ball peaks.
 
 [Solve a linear system](examples/linear-system.mjs) · [Symbolic matrices](GUIDE.md#evaluate-a-symbolic-matrix) · [Command line](GUIDE.md#command-line)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `sympy-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/sympy-ts" --version
+```

@@ -470,3 +470,5 @@ export function summation(
   for (let i = a.p; i <= b.p; i++) values.push(e.subs(x, i));
   return add(...values);
 }
+
+export type { Direction as LimitDirection };
