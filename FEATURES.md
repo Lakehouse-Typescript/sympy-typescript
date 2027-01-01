@@ -76,7 +76,7 @@ Algebraic transformations preserve identities on the original domain. Keep the o
 | `linsolve(equations, variables)` | An array of solution rows in variable order. Free variables remain symbolic. An empty array means the equations are inconsistent. |
 | `nsolve(e, x, start, options?)` | A real Newton iteration with `tolerance` and `maxSteps`, defaulting to `1e-12` and `100` |
 
-At finite real points, `limit` resolves `floor` and `ceiling` at integer boundaries and `sign` and `Abs` at zero. For example, `limit("floor(x)", "x", 0, "-")` returns `-1` and the right limit is `0`. Asking for both sides with `"±"` raises `RangeError` when they disagree. The calculation checks up to 32 derivatives for the first nonzero change and raises `UnsupportedOperationError` if it cannot determine the direction or rounding boundary.
+At finite real points, `limit` resolves `floor` and `ceiling` at integer boundaries and `sign` and `Abs` at zero. For example, `limit("floor(x)", "x", 0, "-")` returns `-1` and the right limit is `0`. Asking for both sides with `"±"` raises `RangeError` when they disagree. The calculation checks up to 32 derivatives for the first nonzero change and raises `UnsupportedOperationError` if the direction or rounding boundary remains ambiguous.
 
 Pass equations as `Eq(lhs, rhs)`, an equality string or an expression equal to zero. A scalar identity has every value as a solution and raises `RangeError`. Symbolic coefficients use generic parameter values. Check special parameter choices separately when a leading coefficient or pivot can vanish.
 
