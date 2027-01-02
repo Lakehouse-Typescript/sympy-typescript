@@ -1,3 +1,4 @@
+import { identifier } from "./expression-types.js";
 import {
   Expr,
   type Input,
@@ -14,7 +15,6 @@ import {
   sqrt,
   coefficient,
   sympify,
-  identifier,
   Integer,
 } from "./core.js";
 

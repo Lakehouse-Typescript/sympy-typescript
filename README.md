@@ -1,4 +1,4 @@
-# SymPy TypeScript
+# SymPy TypeScript - Solve equations and compute symbolic derivatives
 
 Differentiate a formula, solve an equation or work with symbolic matrices in Node.js or a browser. This independent TypeScript library follows [SymPy conventions](https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html) and supports exact arithmetic.
 

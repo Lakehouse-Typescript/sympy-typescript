@@ -27,19 +27,13 @@ import {
   series,
   type IntegrationVariable,
 } from "./calculus.js";
+import { type Kind, type Assumptions, identifier } from "./expression-types.js";
+export { type Kind, type Assumptions, identifier } from "./expression-types.js";
 
 export type Input = Expr | Scalar;
 export type Variable = Expr | string;
 export type Bindings =
   Readonly<Record<string, Input>> | ReadonlyMap<Variable, Input>;
-export type Kind =
-  "number" | "constant" | "symbol" | "add" | "mul" | "pow" | "function";
-export interface Assumptions {
-  real?: boolean;
-  positive?: boolean;
-  integer?: boolean;
-}
-
 /** Immutable scalar expression. Use the factories to construct canonical nodes. */
 export class Expr {
   readonly key: string;
@@ -234,7 +228,6 @@ export const pi = Expr.node("constant", "pi"),
   I = Expr.node("constant", "I"),
   oo = Expr.node("constant", "oo");
 
-export const identifier = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 export function symbol(name: string, assumptions: Assumptions = {}): Expr {
   if (!identifier.test(name))
     throw new TypeError("Expected a symbol name, received " + name);
